@@ -58,7 +58,65 @@ document.getElementById('checkinForm').addEventListener('submit', function(e) {
         btn.disabled = false;
     });
 });
+//------------------------------------------------------------------------------------
+document.getElementById('checkHistoryBtn').addEventListener('click', function() {
+    const checkBtn = document.getElementById('checkHistoryBtn');
+    const responseBox = document.getElementById('response-box');
+    const historyList = document.getElementById('history-list');
 
+    const email = document.getElementById('email').value.trim();
+    const pin = document.getElementById('pin').value.trim();
+
+    if (!email || !pin) {
+        responseBox.style.display = "block";
+        responseBox.style.background = "#fef3c7";
+        responseBox.style.borderColor = "#fcd34d";
+        responseBox.style.color = "#92400e";
+        responseBox.innerHTML = "メールアドレスと4けたのばんごうを入れてください。(Please enter your Email and 4-Digit PIN first.)";
+        return;
+    }
+
+    checkBtn.textContent = "よみこみちゅう... (Loading...)";
+    checkBtn.disabled = true;
+    responseBox.style.display = "none";
+    responseBox.style.background = "#eff6ff";
+    responseBox.style.borderColor = "#bfdbfe";
+    responseBox.style.color = "#1e40af";
+    historyList.innerHTML = "";
+
+    const url = WEB_APP_URL +
+        "?email=" + encodeURIComponent(email) +
+        "&pin=" + encodeURIComponent(pin);
+
+    fetch(url)
+        .then(res => res.json())
+        .then(data => {
+            if (data.status === "success") {
+                responseBox.style.display = "block";
+                if (!data.history || data.history.length === 0) {
+                    responseBox.innerHTML = "まだチェックインのきろくがありません。(No check-in history found for this Email & PIN.)";
+                } else {
+                    responseBox.innerHTML = "<strong>これまでのチェックイン (Past Messages): " + data.count + " かい</strong>";
+                    renderHistory(data.history);
+                }
+            } else {
+                throw new Error(data.message || "Unknown error");
+            }
+        })
+        .catch(error => {
+            console.error("Error:", error);
+            responseBox.style.display = "block";
+            responseBox.style.background = "#fee2e2";
+            responseBox.style.borderColor = "#fca5a5";
+            responseBox.style.color = "#991b1b";
+            responseBox.innerHTML = "<strong>エラー (Error!)</strong> Could not load history. Please try again.";
+        })
+        .finally(() => {
+            checkBtn.textContent = "りれきをみる (Check Past Messages)";
+            checkBtn.disabled = false;
+        });
+});
+//------------------------------------------------------------------------------------
 function renderHistory(items) {
     const historyList = document.getElementById('history-list');
     historyList.innerHTML = "";
