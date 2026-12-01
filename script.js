@@ -117,6 +117,31 @@ document.getElementById('checkHistoryBtn').addEventListener('click', function() 
         });
 });
 //------------------------------------------------------------------------------------
+function getTodayStatusHtml(items) {
+    const todayStr = getLocalDateString(new Date());
+    const checkedInToday = Array.isArray(items) && items.some(item => {
+        if (!item || !item.date) return false;
+        return String(item.date).slice(0, 10) === todayStr;
+    });
+
+    if (checkedInToday) {
+        return "<div style='margin-top:6px;font-weight:600;color:#0f766e;'>" +
+               "きょうのチェックイン：済み (Checked in today: Yes ✓)" +
+               "</div>";
+    }
+
+    return "<div style='margin-top:6px;font-weight:600;color:#b45309;'>" +
+           "きょうのチェックイン：まだです (Not checked in yet today — ぜひチェックインしてください！)" +
+           "</div>";
+}
+
+function getLocalDateString(dateObj) {
+    const y = dateObj.getFullYear();
+    const m = String(dateObj.getMonth() + 1).padStart(2, "0");
+    const d = String(dateObj.getDate()).padStart(2, "0");
+    return y + "/" + m + "/" + d;
+}
+//------------------------------------------------------------------------------------
 function renderHistory(items) {
     const historyList = document.getElementById('history-list');
     historyList.innerHTML = "";
